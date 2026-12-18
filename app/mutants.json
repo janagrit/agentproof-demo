@@ -1,0 +1,9 @@
+[
+  { "id": "total_ignores_qty", "desc": "Total counts each item once, ignoring quantity" },
+  { "id": "discount_not_applied", "desc": "Valid code shows success message but total is unchanged" },
+  { "id": "rounding_off_by_cent", "desc": "Total is $0.01 too high" },
+  { "id": "remove_broken", "desc": "Remove button does nothing" },
+  { "id": "wrong_item_added", "desc": "Adding T-Shirt adds a Cap instead" },
+  { "id": "checkout_always_disabled", "desc": "Place order button never enables" },
+  { "id": "order_silently_fails", "desc": "Confirmation shows but the order never reaches the server" }
+]

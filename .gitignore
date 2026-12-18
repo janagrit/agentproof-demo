@@ -1,0 +1,14 @@
+node_modules
+.env
+.DS_Store
+test-results
+playwright-report
+runs
+runs_mock
+runs_shop
+runs_shop_mock
+runs_*/
+results
+out
+.env.*
+!.env.example

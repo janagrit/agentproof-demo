@@ -1,0 +1,42 @@
+{
+  "name": "agentproof",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./verifiers": "./agentproof/verifiers.mjs",
+    "./app-check": "./agentproof/app-check.mjs",
+    "./mcp": "./src/mcp-server.mjs"
+  },
+  "bin": {
+    "agentproof": "./bin/agentproof.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "app": "node app/server.mjs",
+    "collect": "node agentproof/collect.mjs",
+    "collect:mock": "node agentproof/collect.mjs --mock",
+    "eval": "node agentproof/eval.mjs",
+    "shop": "node agentproof/shop-collect.mjs",
+    "shop:mock": "node agentproof/shop-collect.mjs --mock",
+    "check-url": "node bin/agentproof.mjs check",
+    "mcp": "node src/mcp-server.mjs",
+    "test": "node --test test/",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "node --test test/ && node scripts/smoke.mjs",
+    "demo": "node scripts/demo-viewer.mjs",
+    "live": "node scripts/live-demo.mjs",
+    "stability": "node scripts/stability-report.mjs",
+    "export": "node scripts/export-benchmarks.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}
