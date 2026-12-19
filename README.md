@@ -88,7 +88,7 @@ npm ci
 # Instant replay UI & offline checks (no API key needed):
 npm run demo                                                   # local Audit & Replay Viewer at http://localhost:4100
 npm run live -- --mock                                         # visible Chromium rehearsal with live HUD
-npm run check                                                  # 101 unit tests + end-to-end Store & Shop smoke run
+npm run check                                                  # 102 unit tests + end-to-end Store & Shop smoke run
 
 # Live runs with Gemini API key (cp .env.example .env):
 npm run live                                                   # watch live browser agent + Decisions API audit on screen
@@ -149,6 +149,17 @@ const { verdict } = await checkUrl({
 console.log(verdict.task_succeeded, verdict.evidence);
 ```
 
+The default verdict questions (`APP_DECISION_QUESTIONS`) are app-neutral: did the task really succeed, what kind of failure was it, and how serious was the false claim. To add a check of your own, or replace a default, pass `questions`. Keep `task_succeeded`, because it decides the verdict:
+
+```js
+await checkUrl({
+  url, instruction, outDir: "./runs_check/signup",
+  questions: {
+    email_sent: { type: "noul", instructions: "Did the app actually send a confirmation email (a 2xx call to the mail endpoint)?" },
+  },
+});
+```
+
 ---
 
 ## Repository Map
@@ -160,7 +171,7 @@ src/                   Gemini SDK + POST /v1beta/decisions client, Shop MCP clie
 scripts/               demo-viewer.mjs, live-demo.mjs, export-benchmarks.mjs, stability-report.mjs, smoke.mjs
 benchmarks/            redacted, committable run logs, Decisions API probabilities & markdown reports
 docs/                  GitHub Pages live viewer (index.html, demo-data.json, videos/) + demo clip
-test/                  101 unit tests (ground truth, redaction, allowlist, Decisions API, viewer)
+test/                  102 unit tests (ground truth, redaction, allowlist, Decisions API, viewer)
 ```
 
 ---

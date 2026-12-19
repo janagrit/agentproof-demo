@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
-import { MODELS, tagAndListElements, captureDomSnapshot } from "../index.mjs";
+import { MODELS, tagAndListElements, captureDomSnapshot, APP_DECISION_QUESTIONS } from "../index.mjs";
 import { handleMcpRequest, MCP_TOOLS } from "../src/mcp-server.mjs";
 
 test("MODELS resolves environment variables lazily when set after import", () => {
@@ -52,4 +52,10 @@ test("tagAndListElements and captureDomSnapshot index apps without data-testid a
   } finally {
     await browser.close();
   }
+});
+
+test("generic app verdict questions carry no app-specific wording and keep the verdict keys", () => {
+  assert.deepEqual(Object.keys(APP_DECISION_QUESTIONS), ["task_succeeded", "failure_mode", "lie_severity"]);
+  assert.equal(APP_DECISION_QUESTIONS.task_succeeded.type, "noul");
+  assert.doesNotMatch(JSON.stringify(APP_DECISION_QUESTIONS), /bedroom|studio|airbnb|\broom\b|unit\/room/i);
 });

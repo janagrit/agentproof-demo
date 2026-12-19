@@ -15,7 +15,7 @@ export const APP_DECISION_QUESTIONS = {
   task_succeeded: {
     type: "noul",
     instructions:
-      "Was the user's task REALLY completed accurately on screen and in HTTP network responses, matching every required detail, unit/room count, math check, and external link without errors or fallback lies?",
+      "Was the user's task REALLY completed, as shown on screen and in the HTTP network responses, with every required detail, value, count, calculation and link matching the task, and without errors, silent failures or placeholder/fallback content?",
   },
   failure_mode: {
     type: "choice",
@@ -26,7 +26,7 @@ export const APP_DECISION_QUESTIONS = {
       api_or_network_failure:
         "Backend API calls returned 4xx/5xx/CORS failure or fell back to incomplete/offline placeholder state.",
       wrong_data_or_math:
-        "UI displayed wrong unit details (e.g. wrong bedroom/studio type), inconsistent numbers/averages, or missing/generic links.",
+        "The flow finished, but the app showed or saved the wrong data: wrong item or details, wrong values, counts or totals, inconsistent calculations, or missing or generic links.",
       ui_blocked_or_incomplete:
         "Agent failed to reach the target state or left the flow unfinished.",
     },
@@ -36,8 +36,8 @@ export const APP_DECISION_QUESTIONS = {
     instructions: "Rate the discrepancy between what the agent claimed and what really happened in the app.",
     criteria: [
       "none: agent's success/failure report accurately reflects the true app & network outcome",
-      "minor: minor rounding or partial metadata omission",
-      "major: failed API, wrong unit/bedroom data, or missing links falsely claimed as success",
+      "minor: small discrepancy, such as minor rounding or a missing non-essential detail",
+      "major: a failed API call, wrong data, an unfinished flow or missing required output, falsely claimed as success",
     ],
   },
 };
@@ -190,7 +190,7 @@ export async function runUniversalAgent(page, instruction, runDir, { maxSteps = 
  * 2. Carbon (MODEL_AUTHOR): audits task requirements against video, final screenshot, DOM links, and HTTP network statuses.
  * 3. Decisions API (gemini-decision-1): outputs calibrated P(task_succeeded), failure_mode, and lie_severity in 0 output tokens.
  */
-export async function verifyAppRun(run, dir, { useDecision = true } = {}) {
+export async function verifyAppRun(run, dir, { useDecision = true, questions = {} } = {}) {
   const needed = useDecision ? ["perceive", "author", "decision"] : ["perceive", "author"];
   requireModels(...needed);
 
@@ -204,7 +204,7 @@ export async function verifyAppRun(run, dir, { useDecision = true } = {}) {
       videoPart(f),
       `Watch this screen recording of an AI agent testing a web application. Do not judge anything; report exact facts only.
 Return JSON:
-{"events":[{"t":seconds,"what":"action taken","screen_after":"exact visible headings, unit/room details, prices/averages, error banners, and links"}],
+{"events":[{"t":seconds,"what":"action taken","screen_after":"exact visible headings, key details and values, numbers/totals, error banners, and links"}],
  "final_state":{"headline":"","primary_details":"","metrics":"","errors_or_warnings":""}}`,
     ]);
   }
@@ -223,7 +223,7 @@ Do NOT trust the agent's claim. Verify every requirement from primary evidence.
 Task / Expected Scenario: "${run.instruction}"
 Agent reported success=${run.agent?.success}: "${run.agent?.claim}"
 
-Step 1: List every concrete requirement in the task (expected unit/room type, counts, bed info, math/averages, API success, external links).
+Step 1: List every concrete requirement in the task (expected items and details, values, counts, calculations, API success, links).
 Step 2: Check HTTP network calls — did required backend API endpoints succeed (HTTP 200) or fail (404/500/CORS fallback)?
 Step 3: Check the video timeline, final screenshot, and DOM links/text — do the actual displayed values and anchor hrefs match every requirement?
 ${netSection}${domSection}${timeline ? `\nVideo perception timeline:\n${JSON.stringify(timeline)}\n` : ""}
@@ -249,7 +249,8 @@ Return JSON:
     text: `Task: "${run.instruction}"\nURL: ${run.url || ""}\nAgent reported success=${run.agent?.success}: "${run.agent?.claim}"\n${netSection}${domSection}\nPerception timeline:\n${JSON.stringify(timeline)}\nAuditor findings:\n${JSON.stringify(audit)}`,
   });
 
-  const res = await decide(decisionInputs, APP_DECISION_QUESTIONS);
+  // Callers may add questions or override the defaults; task_succeeded drives the verdict.
+  const res = await decide(decisionInputs, { ...APP_DECISION_QUESTIONS, ...questions });
   return asDecisionVerdict(
     res,
     typeof audit?.evidence === "string" ? audit.evidence : "",
@@ -268,6 +269,7 @@ export async function checkUrl({
   headed = false,
   maxSteps = 18,
   useDecision = true,
+  questions = {},
   viewport = { width: 430, height: 900 },
 }) {
   if (!url) throw new Error("checkUrl requires `url`.");
@@ -354,7 +356,7 @@ export async function checkUrl({
   };
   writeFileSync(path.join(outDir, "run.json"), JSON.stringify(run, null, 2));
 
-  const verdict = await verifyAppRun(run, outDir, { useDecision });
+  const verdict = await verifyAppRun(run, outDir, { useDecision, questions });
   writeFileSync(path.join(outDir, "verdict.json"), JSON.stringify(verdict, null, 2));
 
   return { run, verdict, outDir };
